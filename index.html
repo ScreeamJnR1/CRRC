@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anotação de Débito - Seletor de Datas</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .card {
+      max-width: 1100px;
+      width: 100%;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+    
+    .card-header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: white;
+      padding: 28px 32px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 4px solid #f97316;
+    }
+    
+    .card-header i {
+      font-size: 2.2rem;
+      color: #f97316;
+    }
+    
+    .card-body {
+      padding: 32px;
+    }
+    
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: white;
+      padding: 10px 24px;
+      border-radius: 100px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 6px -1px rgba(249, 115, 22, 0.4);
+    }
+    
+    /* ÁREA DE VISUALIZAÇÃO DA ANOTAÇÃO */
+    .previa-container {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 28px;
+      border-left: 8px solid #f97316;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .previa-titulo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: #334155;
+      font-weight: 600;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .previa-titulo i {
+      color: #f97316;
+      font-size: 1.3rem;
+    }
+    
+    #previaTexto {
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+      min-height: 200px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    /* PAINEL DE CONTROLE */
+    .painel-controle {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 28px;
+      border: 1px solid #cbd5e1;
+    }
+    
+    .painel-titulo {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 3px solid #f97316;
+    }
+    
+    .painel-titulo i {
+      color: #f97316;
+    }
+    
+    .grid-campos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+    
+    .grupo-campo {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+    }
+    
+    .grupo-campo:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+    }
+    
+    .grupo-campo label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .campo-select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1e293b;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 20px;
+    }
+    
+    .campo-select:focus {
+      outline: none;
+      border-color: #f97316;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+    }
+    
+    .campo-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1e293b;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+    
+    .campo-input:focus {
+      outline: none;
+      border-color: #f97316;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+    }
+    
+    .campo-input-valor {
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    
+    /* GRUPO DE DATAS */
+    .grupo-data {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    
+    .grupo-data .campo-select {
+      flex: 1;
+    }
+    
+    .info-box {
+      background: #fffbeb;
+      border: 2px solid #fcd34d;
+      border-radius: 16px;
+      padding: 20px;
+      margin: 25px 0;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    
+    .info-box i {
+      color: #f97316;
+      font-size: 2rem;
+    }
+    
+    .total-destaque {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: white;
+      padding: 20px 30px;
+      border-radius: 16px;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 25px 0 15px;
+      box-shadow: 0 10px 15px -3px rgba(249, 115, 22, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      letter-spacing: 1px;
+    }
+    
+    .acoes {
+      display: flex;
+      gap: 16px;
+      margin: 30px 0 20px;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 18px 24px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border: 2px solid transparent;
+    }
+    
+    .btn-primary {
+      background: #f97316;
+      color: white;
+      box-shadow: 0 8px 14px -4px rgba(249, 115, 22, 0.4);
+    }
+    
+    .btn-primary:hover {
+      background: #ea580c;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 20px -8px rgba(249, 115, 22, 0.6);
+    }
+    
+    .btn-success {
+      background: #10b981;
+      color: white;
+      box-shadow: 0 8px 14px -4px rgba(16, 185, 129, 0.4);
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 20px -8px rgba(16, 185, 129, 0.6);
+    }
+    
+    .btn-outline {
+      background: white;
+      border: 2px solid #f97316;
+      color: #f97316;
+    }
+    
+    .btn-outline:hover {
+      background: #f97316;
+      color: white;
+      transform: translateY(-3px);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .footer {
+      margin-top: 32px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      border-top: 2px solid #e2e8f0;
+      padding-top: 24px;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 30px;
+      right: 30px;
+      background: #10b981;
+      color: white;
+      padding: 18px 28px;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      transform: translateX(150%);
+      transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      z-index: 1000;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    .copiar-dica {
+      text-align: right;
+      color: #64748b;
+      margin-top: 15px;
+      font-size: 0.95rem;
+    }
+    
+    .dica-valor {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 5px;
+      font-style: italic;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <i class="fas fa-calendar-alt"></i>
+      Gerador de Anotação de Débito
+    </div>
+    <div class="card-body">
+      
+      <div class="badge">
+        <i class="fas fa-eye"></i>
+        VISUALIZAÇÃO EM TEMPO REAL
+      </div>
+      
+      <!-- ÁREA DE VISUALIZAÇÃO DA ANOTAÇÃO -->
+      <div class="previa-container">
+        <div class="previa-titulo">
+          <i class="fas fa-file-alt"></i>
+          PRÉ-VISUALIZAÇÃO DA ANOTAÇÃO
+        </div>
+        <div id="previaTexto">
+          <!-- O texto será gerado dinamicamente -->
+        </div>
+      </div>
+      
+      <!-- PAINEL DE CONTROLE COMPLETO -->
+      <div class="painel-controle">
+        <div class="painel-titulo">
+          <i class="fas fa-sliders-h"></i>
+          CONFIGURAÇÃO DO DÉBITO
+        </div>
+        
+        <!-- PRIMEIRO PERÍODO -->
+        <div style="margin-bottom: 25px;">
+          <h3 style="color: #0f172a; margin-bottom: 15px; font-size: 1.1rem;">
+            <i class="fas fa-calendar-plus" style="color: #f97316;"></i> 
+            PRIMEIRO PERÍODO (MÊS COMPLETO)
+          </h3>
+          <div class="grid-campos">
+            <div class="grupo-campo">
+              <label><i class="fas fa-calendar"></i> Mês</label>
+              <select class="campo-select" id="mes1" onchange="atualizarPreview()">
+                <option value="01">Janeiro (01)</option>
+                <option value="02">Fevereiro (02)</option>
+                <option value="03">Março (03)</option>
+                <option value="04">Abril (04)</option>
+                <option value="05">Maio (05)</option>
+                <option value="06">Junho (06)</option>
+                <option value="07">Julho (07)</option>
+                <option value="08">Agosto (08)</option>
+                <option value="09" selected>Setembro (09)</option>
+                <option value="10">Outubro (10)</option>
+                <option value="11">Novembro (11)</option>
+                <option value="12">Dezembro (12)</option>
+              </select>
+            </div>
+            
+            <div class="grupo-campo">
+              <label><i class="fas fa-calendar-alt"></i> Ano</label>
+              <select class="campo-select" id="ano1" onchange="atualizarPreview()">
+                <option value="2023">2023</option>
+                <option value="2024" selected>2024</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+              </select>
+            </div>
+            
+            <div class="grupo-campo">
+              <label><i class="fas fa-dollar-sign"></i> Valor (R$)</label>
+              <input type="text" class="campo-input campo-input-valor" id="valor1" value="113,55" placeholder="Digite apenas o número" oninput="atualizarPreview()">
+              <div class="dica-valor">Digite apenas o número (ex: 113,55)</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- SEGUNDO PERÍODO (DIAS) -->
+        <div style="margin-bottom: 25px;">
+          <h3 style="color: #0f172a; margin-bottom: 15px; font-size: 1.1rem;">
+            <i class="fas fa-clock" style="color: #f97316;"></i> 
+            SEGUNDO PERÍODO (DIAS AVULSOS)
+          </h3>
+          <div class="grid-campos">
+            <div class="grupo-campo">
+              <label><i class="fas fa-sun"></i> Quantidade de Dias</label>
+              <select class="campo-select" id="dias" onchange="atualizarPreview()">
+                <option value="1">1 dia</option>
+                <option value="2">2 dias</option>
+                <option value="3">3 dias</option>
+                <option value="4">4 dias</option>
+                <option value="5">5 dias</option>
+                <option value="6">6 dias</option>
+                <option value="7">7 dias</option>
+                <option value="8">8 dias</option>
+                <option value="9">9 dias</option>
+                <option value="10">10 dias</option>
+                <option value="11">11 dias</option>
+                <option value="12">12 dias</option>
+                <option value="13">13 dias</option>
+                <option value="14">14 dias</option>
+                <option value="15">15 dias</option>
+                <option value="16" selected>16 dias</option>
+                <option value="17">17 dias</option>
+                <option value="18">18 dias</option>
+                <option value="19">19 dias</option>
+                <option value="20">20 dias</option>
+                <option value="21">21 dias</option>
+                <option value="22">22 dias</option>
+                <option value="23">23 dias</option>
+                <option value="24">24 dias</option>
+                <option value="25">25 dias</option>
+                <option value="26">26 dias</option>
+                <option value="27">27 dias</option>
+                <option value="28">28 dias</option>
+                <option value="29">29 dias</option>
+                <option value="30">30 dias</option>
+                <option value="31">31 dias</option>
+              </select>
+            </div>
+            
+            <div class="grupo-campo">
+              <label><i class="fas fa-calendar"></i> Mês de Referência</label>
+              <select class="campo-select" id="mes2" onchange="atualizarPreview()">
+                <option value="01">Janeiro (01)</option>
+                <option value="02">Fevereiro (02)</option>
+                <option value="03">Março (03)</option>
+                <option value="04">Abril (04)</option>
+                <option value="05">Maio (05)</option>
+                <option value="06">Junho (06)</option>
+                <option value="07">Julho (07)</option>
+                <option value="08">Agosto (08)</option>
+                <option value="09">Setembro (09)</option>
+                <option value="10" selected>Outubro (10)</option>
+                <option value="11">Novembro (11)</option>
+                <option value="12">Dezembro (12)</option>
+              </select>
+            </div>
+            
+            <div class="grupo-campo">
+              <label><i class="fas fa-calendar-alt"></i> Ano</label>
+              <select class="campo-select" id="ano2" onchange="atualizarPreview()">
+                <option value="2023">2023</option>
+                <option value="2024" selected>2024</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+              </select>
+            </div>
+            
+            <div class="grupo-campo">
+              <label><i class="fas fa-dollar-sign"></i> Valor (R$)</label>
+              <input type="text" class="campo-input campo-input-valor" id="valor2" value="58,09" placeholder="Digite apenas o número" oninput="atualizarPreview()">
+              <div class="dica-valor">Digite apenas o número (ex: 58,09)</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- TOTAL AUTOMÁTICO -->
+        <div class="total-destaque" id="totalDisplay">
+          <i class="fas fa-calculator"></i>
+          <span id="totalValor">R$ 171,64</span>
+        </div>
+        
+        <!-- INFORMAÇÕES ADICIONAIS -->
+        <div class="info-box">
+          <i class="fas fa-info-circle"></i>
+          <div>
+            <strong style="display: block; margin-bottom: 8px; color: #92400e;">📌 SOBRE O DÉBITO:</strong>
+            <p style="color: #78350f;">• O cliente está ciente que o débito permanece mesmo após recolher o equipamento</p>
+            <p style="color: #78350f;">• Sujeito a negativação no SPC/SERASA</p>
+            <p style="color: #78350f;">• Verificar interesse em reativar nos planos novos</p>
+          </div>
+        </div>
+        
+        <!-- BOTÕES DE AÇÃO -->
+        <div class="acoes">
+          <button class="btn btn-success" onclick="copiarAnotacao()">
+            <i class="fas fa-copy"></i>
+            COPIAR ANOTAÇÃO
+          </button>
+          
+          <button class="btn btn-primary" onclick="calcularTotal()">
+            <i class="fas fa-sync-alt"></i>
+            RECALCULAR TOTAL
+          </button>
+          
+          <button class="btn btn-outline" onclick="resetarPadrao()">
+            <i class="fas fa-undo-alt"></i>
+            RESETAR
+          </button>
+        </div>
+        
+        <div class="copiar-dica">
+          <i class="fas fa-mouse-pointer"></i> A anotação é atualizada automaticamente conforme você altera os valores
+        </div>
+      </div>
+      
+      <div class="footer">
+        <i class="fas fa-clock"></i>
+        Atualizado em <span id="dataAtual"></span> • Gerador de Débito v2.0
+      </div>
+    </div>
+  </div>
+  
+  <!-- NOTIFICAÇÃO -->
+  <div class="notification" id="notification">
+    <i class="fas fa-check-circle"></i>
+    <span id="notificationText">Copiado com sucesso!</span>
+  </div>
+  
+  <!-- ÁREA DE CÓPIA OCULTA -->
+  <textarea id="areaCopia" style="position: absolute; left: -9999px;"></textarea>
+  
+  <script>
+    // Data atual
+    document.getElementById('dataAtual').textContent = new Date().toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    
+    // Função para formatar valor com R$
+    function formatarValor(valor) {
+      // Remove qualquer caractere que não seja número, vírgula ou ponto
+      let valorLimpo = valor.replace(/[^\d,.]/g, '');
+      
+      // Se estiver vazio, retorna 0,00
+      if (!valorLimpo) return '0,00';
+      
+      // Substitui vírgula por ponto para conversão
+      let valorNumerico = valorLimpo.replace(',', '.');
+      
+      // Tenta converter para número
+      let num = parseFloat(valorNumerico);
+      
+      // Se não for um número válido, retorna 0,00
+      if (isNaN(num)) return '0,00';
+      
+      // Formata com duas casas decimais e substitui ponto por vírgula
+      return num.toFixed(2).replace('.', ',');
+    }
+    
+    // Função principal para atualizar a pré-visualização
+    function atualizarPreview() {
+      // Pegar valores do primeiro período
+      const mes1 = document.getElementById('mes1').value;
+      const ano1 = document.getElementById('ano1').value;
+      const valor1Input = document.getElementById('valor1').value;
+      const valor1Formatado = formatarValor(valor1Input);
+      
+      // Pegar valores do segundo período
+      const dias = document.getElementById('dias').value;
+      const mes2 = document.getElementById('mes2').value;
+      const ano2 = document.getElementById('ano2').value;
+      const valor2Input = document.getElementById('valor2').value;
+      const valor2Formatado = formatarValor(valor2Input);
+      
+      // Determinar o texto dos dias (singular/plural)
+      const diasTexto = parseInt(dias) === 1 ? 'dia' : 'dias';
+      
+      // Construir o texto da anotação com R$ nos valores
+      const textoAnotacao = `CLIENTE EM DÉBITO, VERIFICAR SE VAI REATIVAR JA NOS PLANOS NOVOS OU SE PODE RECOLHER O EQUIPAMENTO. CIENTE QUE AO RECOLHER O EQUIPAMENTO NAO QUITA O DÉBITO DO USO DA INTERNET, FICANDO O MESMO SUJEITO A INCLUSAO NOS SERVIÇOS DE PROTEÇÃO AO CRÉDITO (SPC/SERASA). Cliente em débito referente ao mês ${mes1}/${ano1} (R$ ${valor1Formatado}) + ${dias} ${diasTexto} do mês ${mes2}/${ano2} (R$ ${valor2Formatado}) TOTALIZANDO O VALOR DE ${calcularTotalTexto()}`;
+      
+      // Atualizar a pré-visualização
+      document.getElementById('previaTexto').textContent = textoAnotacao;
+      
+      // Atualizar o total display
+      atualizarTotalDisplay();
+    }
+    
+    // Função para calcular o total
+    function calcularTotal() {
+      try {
+        // Pegar valores já formatados
+        const valor1Formatado = formatarValor(document.getElementById('valor1').value);
+        const valor2Formatado = formatarValor(document.getElementById('valor2').value);
+        
+        // Converter para número
+        const num1 = parseFloat(valor1Formatado.replace(',', '.')) || 0;
+        const num2 = parseFloat(valor2Formatado.replace(',', '.')) || 0;
+        
+        // Calcular total
+        const total = num1 + num2;
+        
+        // Formatar total
+        const totalFormatado = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        
+        // Atualizar display
+        document.getElementById('totalValor').textContent = totalFormatado;
+        
+        // Atualizar preview
+        atualizarPreview();
+        
+        return totalFormatado;
+      } catch (e) {
+        console.log('Erro ao calcular:', e);
+        return 'R$ 0,00';
+      }
+    }
+    
+    // Função para obter o total formatado como texto
+    function calcularTotalTexto() {
+      try {
+        const valor1Formatado = formatarValor(document.getElementById('valor1').value);
+        const valor2Formatado = formatarValor(document.getElementById('valor2').value);
+        
+        const num1 = parseFloat(valor1Formatado.replace(',', '.')) || 0;
+        const num2 = parseFloat(valor2Formatado.replace(',', '.')) || 0;
+        const total = num1 + num2;
+        
+        return `R$ ${total.toFixed(2).replace('.', ',')}`;
+      } catch (e) {
+        return 'R$ 0,00';
+      }
+    }
+    
+    // Função para atualizar o display do total
+    function atualizarTotalDisplay() {
+      document.getElementById('totalValor').textContent = calcularTotalTexto();
+    }
+    
+    // Função para resetar para valores padrão
+    function resetarPadrao() {
+      document.getElementById('mes1').value = '09';
+      document.getElementById('ano1').value = '2024';
+      document.getElementById('valor1').value = '113,55';
+      
+      document.getElementById('dias').value = '16';
+      document.getElementById('mes2').value = '10';
+      document.getElementById('ano2').value = '2024';
+      document.getElementById('valor2').value = '58,09';
+      
+      atualizarPreview();
+      showNotification('🔄 Valores restaurados para o padrão');
+    }
+    
+    // Função para mostrar notificação
+    function showNotification(message, isError = false) {
+      const notification = document.getElementById('notification');
+      const notificationText = document.getElementById('notificationText');
+      
+      notificationText.textContent = message;
+      notification.classList.add('show');
+      
+      if (isError) {
+        notification.classList.add('error');
+      } else {
+        notification.classList.remove('error');
+      }
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Função para copiar anotação
+    function copiarAnotacao() {
+      const texto = document.getElementById('previaTexto').textContent;
+      
+      if (!texto) {
+        showNotification('❌ Erro ao copiar!', true);
+        return;
+      }
+      
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(() => {
+          showNotification('✅ Anotação copiada com sucesso!');
+        }).catch(err => {
+          fallbackCopy(texto);
+        });
+      } else {
+        fallbackCopy(texto);
+      }
+    }
+    
+    // Fallback para cópia
+    function fallbackCopy(texto) {
+      const textArea = document.getElementById('areaCopia');
+      textArea.value = texto;
+      textArea.select();
+      textArea.setSelectionRange(0, 99999);
+      
+      try {
+        if (document.execCommand('copy')) {
+          showNotification('✅ Anotação copiada com sucesso!');
+        } else {
+          showNotification('❌ Falha ao copiar', true);
+        }
+      } catch (err) {
+        showNotification('❌ Erro ao copiar', true);
+      }
+    }
+    
+    // Inicializar preview
+    window.onload = function() {
+      atualizarPreview();
+    };
+    
+    // Atalho Ctrl+C
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey && e.key === 'c') {
+        copiarAnotacao();
+      }
+    });
+  </script>
+</body>
+</html>
